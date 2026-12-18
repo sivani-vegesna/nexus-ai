@@ -1,19 +1,28 @@
 
-from fastapi import FastAPI
+
+from fastapi import FastAPI, Depends, HTTPException
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
 from app.api.documents import router as documents_router
+from app.core.database import get_db
+
+
 app = FastAPI(
     title="NexusAI",
     description="Enterprise Knowledge and Intelligence Platform",
-    version="0.1.0"
+    version="0.2.0",
 )
 
 app.include_router(documents_router)
+
 
 @app.get("/")
 def root():
     return {
         "message": "Welcome to NexusAI",
-        "version": "0.1.0"
+        "version": "0.2.0",
     }
 
 
@@ -21,5 +30,23 @@ def root():
 def health_check():
     return {
         "status": "healthy",
-        "service": "nexus-ai-backend"
+        "service": "nexus-ai-backend",
+    }
+
+
+@app.get("/ready")
+def readiness_check(
+    db: Session = Depends(get_db),
+):
+    try:
+        db.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=503,
+            detail="Database unavailable",
+        )
+
+    return {
+        "status": "ready",
+        "database": "connected",
     }
