@@ -1,20 +1,30 @@
 
+
+from typing import Annotated
+
 from fastapi import (
     APIRouter,
     Depends,
+    File,
+    Form,
     HTTPException,
     Query,
     Response,
+    UploadFile,
     status,
 )
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.schemas.document import (
+    Department,
     DocumentCreate,
     DocumentResponse,
 )
-from app.services import document_service
+from app.services import (
+    document_service,
+    ingestion_service,
+)
 
 
 router = APIRouter(
@@ -22,6 +32,8 @@ router = APIRouter(
     tags=["Documents"],
 )
 
+
+# Existing manual document creation endpoint
 
 @router.post(
     "/",
@@ -33,9 +45,69 @@ def create_document(
     db: Session = Depends(get_db),
 ):
     return document_service.create_document(
-        db, document
+        db,
+        document,
     )
 
+
+# New Day 3 file upload endpoint
+
+@router.post(
+    "/upload",
+    response_model=DocumentResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def upload_document(
+    file: Annotated[UploadFile, File()],
+    title: Annotated[
+        str,
+        Form(min_length=1, max_length=200),
+    ],
+    department: Annotated[Department, Form()],
+    db: Session = Depends(get_db),
+):
+    if not title.strip():
+        raise HTTPException(
+            status_code=422,
+            detail="Document title cannot be blank.",
+        )
+
+    try:
+        data = file.file.read(
+            ingestion_service.MAX_FILE_SIZE + 1
+        )
+
+        ingested = ingestion_service.extract_document(
+            filename=file.filename or "",
+            data=data,
+        )
+
+        payload = DocumentCreate(
+            title=title.strip(),
+            department=department,
+            content=ingested.content,
+        )
+
+        return document_service.create_document(
+            db=db,
+            payload=payload,
+            ingested=ingested,
+        )
+
+    except ingestion_service.IngestionError as exc:
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail=str(exc),
+        ) from exc
+
+    except document_service.DuplicateDocumentError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc),
+        ) from exc
+
+
+# Existing document listing endpoint
 
 @router.get(
     "/",
@@ -47,9 +119,13 @@ def list_documents(
     db: Session = Depends(get_db),
 ):
     return document_service.list_documents(
-        db, skip, limit
+        db,
+        skip,
+        limit,
     )
 
+
+# Existing single document retrieval endpoint
 
 @router.get(
     "/{document_id}",
@@ -60,17 +136,20 @@ def get_document(
     db: Session = Depends(get_db),
 ):
     document = document_service.get_document(
-        db, document_id
+        db,
+        document_id,
     )
 
     if document is None:
         raise HTTPException(
             status_code=404,
-            detail="Document not found",
+            detail="Document not found.",
         )
 
     return document
 
+
+# Existing document deletion endpoint
 
 @router.delete(
     "/{document_id}",
@@ -81,17 +160,19 @@ def delete_document(
     db: Session = Depends(get_db),
 ):
     document = document_service.get_document(
-        db, document_id
+        db,
+        document_id,
     )
 
     if document is None:
         raise HTTPException(
             status_code=404,
-            detail="Document not found",
+            detail="Document not found.",
         )
 
     document_service.delete_document(
-        db, document
+        db,
+        document,
     )
 
     return Response(status_code=204)

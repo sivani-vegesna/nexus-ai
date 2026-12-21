@@ -23,8 +23,29 @@ Enterprise information is distributed across multiple systems, making it difficu
 
 Python, FastAPI, PostgreSQL, pgvector, React, TypeScript, LangChain, Docker and AWS.
 
-## Project Status
+## Current Progress
 
-Day 1 — Backend development and project initialization.
+### Day 1 — Backend Foundations
+- FastAPI REST APIs
+- Pydantic request validation
+- Initial automated tests
+- Customer requirements documentation
 
-This project is under active development as a Forward Deployed Engineering portfolio project.
+### Day 2 — Database Integration
+- PostgreSQL running in Docker
+- SQLAlchemy ORM and Psycopg
+- Alembic database migrations
+- Persistent document storage
+- Pagination and database readiness checks
+- Isolated database integration testing
+
+### Day 3 — Document Ingestion
+- Multipart PDF and TXT file upload API
+- PDF text extraction and page-level metadata
+- Text normalization and file validation
+- SHA-256 duplicate detection
+- Database schema extension
+- Automated ingestion and regression tests
+
+### Next Milestone
+Document chunking and preparation for vector embedding generation.

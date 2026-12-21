@@ -38,3 +38,13 @@ Authentication, tenant isolation, document embeddings and advanced retrieval hav
 ## Future Enhancements
 
 Document metadata, chunk storage, vector embeddings, hybrid retrieval, organizational access controls and production database deployment.
+
+## Day 3 — Document Ingestion Schema Extension
+
+The documents table has been extended with optional file metadata columns.
+
+PDF page-level text is stored using PostgreSQL JSONB. This preserves page references for future document chunking and source citations.
+
+A composite unique constraint on department and SHA-256 file hash enforces exact-file duplicate prevention at the database level.
+
+These changes are managed through a second Alembic migration. Existing manually created documents remain compatible because the new metadata columns are nullable.
