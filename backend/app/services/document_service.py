@@ -1,5 +1,5 @@
 
-
+from app.services import chunk_service
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -44,8 +44,15 @@ def create_document(
     db.add(document)
 
     try:
-        db.commit()
+        db.flush()
 
+        chunk_service.add_chunks(
+          db,
+          document,
+        )
+
+        db.commit()
+        
     except IntegrityError as exc:
         db.rollback()
 

@@ -48,3 +48,14 @@ PDF page-level text is stored using PostgreSQL JSONB. This preserves page refere
 A composite unique constraint on department and SHA-256 file hash enforces exact-file duplicate prevention at the database level.
 
 These changes are managed through a second Alembic migration. Existing manually created documents remain compatible because the new metadata columns are nullable.
+## Day 4 — Document Chunking Schema
+
+The document_chunks table establishes a one-to-many relationship with the documents table through a document_id foreign key.
+
+Each chunk preserves its original document association, sequential chunk index, page number where available, text, character count and creation timestamp.
+
+A composite unique constraint prevents duplicate chunk indices for a document. Cascading deletion removes chunks when their parent document is deleted.
+
+Document and chunk creation are performed within the same database transaction to preserve data consistency.
+
+The schema change is managed through a dedicated Alembic migration.

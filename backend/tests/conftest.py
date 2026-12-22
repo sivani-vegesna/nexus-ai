@@ -1,4 +1,4 @@
-
+from app.models.document_chunk import DocumentChunk
 import pytest
 
 from fastapi.testclient import TestClient
@@ -47,3 +47,8 @@ def client():
     finally:
         app.dependency_overrides.clear()
         Base.metadata.drop_all(test_engine)
+
+@pytest.fixture
+def db_session(client):
+    with TestSessionLocal() as db:
+        yield db

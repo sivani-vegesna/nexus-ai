@@ -9,6 +9,7 @@ from app.core.database import Base
 
 # Import models so Alembic can discover tables.
 from app.models.document import Document
+from app.models.document_chunk import DocumentChunk
 
 
 config = context.config

@@ -49,3 +49,17 @@ Python, FastAPI, PostgreSQL, pgvector, React, TypeScript, LangChain, Docker and 
 
 ### Next Milestone
 Document chunking and preparation for vector embedding generation.
+### Day 4 — Document Chunking
+
+- Implemented recursive character-based text chunking using LangChain.
+- Preserved PDF page metadata for future source citations.
+- Introduced a relational document_chunks table.
+- Implemented automatic chunk generation during document ingestion.
+- Added idempotent backfill for existing documents.
+- Added paginated chunk retrieval APIs.
+- Implemented atomic document and chunk persistence.
+- Added automated chunking and database integration tests.
+
+### Next Milestone
+
+Embedding generation, pgvector integration and vector similarity search.

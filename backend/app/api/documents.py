@@ -1,4 +1,13 @@
+from app.schemas.chunk import (
+    ChunkResponse,
+    ChunkBuildResponse,
+)
 
+from app.services import chunk_service
+
+from app.services.chunking_service import (
+    NoReadableTextError,
+)
 
 from typing import Annotated
 
@@ -40,14 +49,28 @@ router = APIRouter(
     response_model=DocumentResponse,
     status_code=status.HTTP_201_CREATED,
 )
+
+@router.post(
+    "/",
+    response_model=DocumentResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 def create_document(
     document: DocumentCreate,
     db: Session = Depends(get_db),
 ):
-    return document_service.create_document(
-        db,
-        document,
-    )
+    try:
+        return document_service.create_document(
+            db,
+            document,
+        )
+
+    except NoReadableTextError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=str(exc),
+        ) from exc
+
 
 
 # New Day 3 file upload endpoint
@@ -105,7 +128,11 @@ def upload_document(
             status_code=409,
             detail=str(exc),
         ) from exc
-
+    except NoReadableTextError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=str(exc),
+        ) from exc
 
 # Existing document listing endpoint
 
@@ -127,6 +154,70 @@ def list_documents(
 
 # Existing single document retrieval endpoint
 
+
+
+@router.post(
+    "/{document_id}/chunks",
+    response_model=ChunkBuildResponse,
+)
+def generate_document_chunks(
+    document_id: int,
+    db: Session = Depends(get_db),
+):
+    try:
+        result = chunk_service.ensure_chunks(
+            db,
+            document_id,
+        )
+
+    except NoReadableTextError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=str(exc),
+        ) from exc
+
+    if result is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found.",
+        )
+
+    chunk_count, created = result
+
+    return ChunkBuildResponse(
+        document_id=document_id,
+        chunk_count=chunk_count,
+        created=created,
+    )
+
+
+@router.get(
+    "/{document_id}/chunks",
+    response_model=list[ChunkResponse],
+)
+def get_document_chunks(
+    document_id: int,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    document = document_service.get_document(
+        db,
+        document_id,
+    )
+
+    if document is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found.",
+        )
+
+    return chunk_service.list_chunks(
+        db=db,
+        document_id=document_id,
+        skip=skip,
+        limit=limit,
+    )
 @router.get(
     "/{document_id}",
     response_model=DocumentResponse,
