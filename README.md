@@ -70,6 +70,16 @@ Document chunking and preparation for vector embedding generation.
 - Added automated API and database integration tests.
 - Prepared document chunks for semantic retrieval.
 
+### Day 6 - Semantic Search
+
+- Implemented semantic search using pgvector.
+- Added cosine similarity-based ranking.
+- Implemented Top-K retrieval.
+- Added department and similarity filters.
+- Returned document metadata and source passages.
+- Added automated semantic search integration tests.
+- Prepared the retrieval layer for RAG integration.
+
 ### Next Milestone
 
 Embedding generation, pgvector integration and vector similarity search.
