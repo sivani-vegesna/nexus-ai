@@ -1,10 +1,11 @@
-
+from pgvector.sqlalchemy import VECTOR
 from datetime import datetime
 
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    String,
     Integer,
     Text,
     UniqueConstraint,
@@ -50,6 +51,15 @@ class DocumentChunk(Base):
             ondelete="CASCADE",
         ),
         nullable=False,
+    )
+    embedding: Mapped[list[float] | None] = mapped_column(
+       VECTOR(384),
+       nullable=True,
+    )
+
+    embedding_model: Mapped[str | None] = mapped_column(
+       String(100),
+       nullable=True,
     )
 
     chunk_index: Mapped[int] = mapped_column(

@@ -60,6 +60,16 @@ Document chunking and preparation for vector embedding generation.
 - Implemented atomic document and chunk persistence.
 - Added automated chunking and database integration tests.
 
+### Day 5 - Embedding Integration
+
+- Integrated Sentence Transformers for local inference.
+- Generated 384-dimensional document embeddings.
+- Extended PostgreSQL with pgvector storage.
+- Implemented batch embedding generation.
+- Added idempotent processing and retry handling.
+- Added automated API and database integration tests.
+- Prepared document chunks for semantic retrieval.
+
 ### Next Milestone
 
 Embedding generation, pgvector integration and vector similarity search.
