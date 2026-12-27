@@ -1,5 +1,6 @@
 from app.models.document_chunk import DocumentChunk
 import pytest
+from sqlalchemy import text
 
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -27,6 +28,9 @@ TestSessionLocal = sessionmaker(
 
 @pytest.fixture
 def client():
+    with test_engine.begin() as connection:
+        connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+
     Base.metadata.create_all(test_engine)
 
     def override_get_db():

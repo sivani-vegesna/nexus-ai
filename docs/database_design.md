@@ -59,3 +59,21 @@ A composite unique constraint prevents duplicate chunk indices for a document. C
 Document and chunk creation are performed within the same database transaction to preserve data consistency.
 
 The schema change is managed through a dedicated Alembic migration.
+
+## Day 5: Vector Embeddings
+
+The document_chunks table now includes:
+
+| Column | Type | Nullable |
+|--------|------|----------|
+| embedding | VECTOR(384) | Yes |
+| embedding_model | VARCHAR(100) | Yes |
+
+Embeddings represent the semantic meaning of
+document chunks.
+
+The model identifier is stored to support model
+tracking and future re-embedding operations.
+
+The pgvector PostgreSQL extension enables vector
+storage and similarity calculations.

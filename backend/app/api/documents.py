@@ -2,7 +2,22 @@ from app.schemas.chunk import (
     ChunkResponse,
     ChunkBuildResponse,
 )
+from app.schemas.embedding import (
+    EmbeddingBuildResponse,
+)
 
+from app.services import (
+    document_embedding_service,
+)
+
+from app.services.embedding_service import (
+    EmbeddingError,
+    EmbeddingInputTooLongError,
+)
+
+from app.services.document_embedding_service import (
+    DocumentHasNoChunksError,
+)
 from app.services import chunk_service
 
 from app.services.chunking_service import (
@@ -267,3 +282,51 @@ def delete_document(
     )
 
     return Response(status_code=204)
+@router.post(
+    "/{document_id}/embeddings",
+    response_model=EmbeddingBuildResponse,
+)
+def generate_embeddings(
+    document_id: int,
+    db: Session = Depends(get_db),
+):
+
+    try:
+
+        result = (
+            document_embedding_service
+            .generate_document_embeddings(
+                db,
+                document_id,
+            )
+        )
+
+    except DocumentHasNoChunksError as exc:
+
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc),
+        ) from exc
+
+    except EmbeddingInputTooLongError as exc:
+
+        raise HTTPException(
+            status_code=422,
+            detail=str(exc),
+        ) from exc
+
+    except EmbeddingError as exc:
+
+        raise HTTPException(
+            status_code=503,
+            detail="Embedding generation is unavailable.",
+        ) from exc
+
+    if result is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found.",
+        )
+
+    return result
